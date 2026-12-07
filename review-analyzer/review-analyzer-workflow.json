@@ -1,0 +1,480 @@
+{
+  "name": "Review Analyzer",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1e2bc29f-4cc3-49f8-abf4-c93b4b63961c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fu-0-ZFpY2XpQmvcdaofdzgJDX1wOd0SnfPIoVcpg_4",
+          "mode": "list",
+          "cachedResultName": "Review Analyzer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fu-0-ZFpY2XpQmvcdaofdzgJDX1wOd0SnfPIoVcpg_4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Reviews",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fu-0-ZFpY2XpQmvcdaofdzgJDX1wOd0SnfPIoVcpg_4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b230283b-f196-47c3-ac6f-566515fd15ce",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "daDGGTOVGMcMuArG",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "30be8452-2337-4473-b645-89e0f27be23b",
+              "leftValue": "={{ $json.Sentiment }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f6a88334-73dc-413b-9cdc-84bce01266a7",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json['Review Text'] }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "sentiment",
+              "description": "The overall feeling of the review text. Answer with exactly one word: Positive, Neutral or Negative. Positive = the customer is happy or kept the item. Negative = disappointed or returning it. Neutral = genuinely mixed.",
+              "required": true
+            },
+            {
+              "name": "theme",
+              "description": "The main topic the customer talks about. Answer with exactly one of: Fit & Size, Fabric & Quality, Style & Look, Comfort, Price & Value, Other.",
+              "required": true
+            },
+            {
+              "name": "key_issue",
+              "description": "The main problem mentioned, in 3 to 8 words (for example \"runs small in the chest\"). If there is no problem, write \"None\".",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "b06d7e43-d823-452b-aabc-35fc83d0a4b9",
+      "name": "Information Extractor",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        176
+      ],
+      "id": "ac6a7b34-506d-4ca6-a6a4-4545ab6be308",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "k2Sy8AaZOy7ylvOe",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1fu-0-ZFpY2XpQmvcdaofdzgJDX1wOd0SnfPIoVcpg_4",
+          "mode": "list",
+          "cachedResultName": "Review Analyzer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fu-0-ZFpY2XpQmvcdaofdzgJDX1wOd0SnfPIoVcpg_4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Reviews",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fu-0-ZFpY2XpQmvcdaofdzgJDX1wOd0SnfPIoVcpg_4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Review ID": "={{ $('Loop Over Items').item.json['Review ID'] }}",
+            "Sentiment": "={{ $json.output.sentiment }}",
+            "Theme": "={{ $json.output.theme }}",
+            "Key Issue": "={{ $json.output.key_issue }}"
+          },
+          "matchingColumns": [
+            "Review ID"
+          ],
+          "schema": [
+            {
+              "id": "Review ID",
+              "displayName": "Review ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Product Type",
+              "displayName": "Product Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Rating",
+              "displayName": "Rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Review Text",
+              "displayName": "Review Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Theme",
+              "displayName": "Theme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Key Issue",
+              "displayName": "Key Issue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1264,
+        0
+      ],
+      "id": "0dfa87df-2771-414b-906c-8649a966c8e8",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "daDGGTOVGMcMuArG",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "3c724d5c-ca32-4792-9dba-fd7b86297e32",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 6
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "684f449e-8b54-4eaa-bc0b-d4f483a2af09",
+      "name": "Wait",
+      "webhookId": "7fd4773a-de8c-4f24-8be8-299048565e51"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1fu-0-ZFpY2XpQmvcdaofdzgJDX1wOd0SnfPIoVcpg_4",
+          "mode": "list",
+          "cachedResultName": "Review Analyzer",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fu-0-ZFpY2XpQmvcdaofdzgJDX1wOd0SnfPIoVcpg_4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Reviews",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fu-0-ZFpY2XpQmvcdaofdzgJDX1wOd0SnfPIoVcpg_4/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        208,
+        208
+      ],
+      "id": "66523cd3-2164-46d2-91e7-0359b98e5d1d",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "6kV86Ce5tarSKMz0",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Google Sheets Trigger": [
+      {
+        "json": {
+          "Review ID": "R052",
+          "Department": "Bottoms",
+          "Product Type": "Skirts",
+          "Rating": 2,
+          "Review Text": "My heart broke a little when i received this skirt. This skirt for sure was the most disappointing thing i've ever ordered from retailer. it looks like an all white skirt that has a little stiffness to it but looks are deceiving. it has this weird checkered patten and there is no shape to the skirt at all. there are also weird stitching lines. one more thing that i didn't like about the skirt was that it's a cream-ish color. not even the cute flamingos will make me keep this skirt. it's going back.",
+          "Sentiment": "",
+          "Theme": "",
+          "Key Issue": ""
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c64c1504-2e03-4647-a4ae-5e613f0d1112",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c2ddde07b5cd1ec4bb1632b9c67249bfd44338eb16bd2c17231682359bca895f"
+  },
+  "nodeGroups": [],
+  "id": "LZD9M5VMKiH475pw",
+  "tags": []
+}

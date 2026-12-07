@@ -1,0 +1,297 @@
+{
+  "name": "Job Application Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Add a Job",
+        "formDescription": "Paste a job advert to add it to my tracker",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Job Advert",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Job Link"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e5416d7e-e908-4a2a-9ba7-1ce0d3c081a7",
+      "name": "On form submission",
+      "webhookId": "40555659-b2c4-462d-92e5-952123ca9f02"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json['Job Advert'] }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "company",
+              "description": "The name of the hiring company. If not stated, write \"Not mentioned\".",
+              "required": true
+            },
+            {
+              "name": "role",
+              "description": "The job title.",
+              "required": true
+            },
+            {
+              "name": "location",
+              "description": "City/country and work style (office, hybrid, remote) if stated. If not stated, write \"Not mentioned\".",
+              "required": true
+            },
+            {
+              "name": "salary",
+              "description": "The salary or salary range exactly as stated. If not stated, write \"Not mentioned\". Do not guess.",
+              "required": true
+            },
+            {
+              "name": "contract_type",
+              "description": "E.g. Permanent, Fixed-term, Contract, Internship, plus Full-time or Part-time if stated. If not stated, write \"Not mentioned\".",
+              "required": true
+            },
+            {
+              "name": "visa_sponsorship",
+              "description": "\"Yes\" only if the advert clearly says visa sponsorship is offered. \"No\" if it says sponsorship is not available or applicants must already have the right to work in the UK. Otherwise \"Not mentioned\".",
+              "required": true
+            },
+            {
+              "name": "security_clearance",
+              "description": "\"Required\" if the advert mentions security clearance (e.g. SC, DV, BPSS) or that you must be eligible for it, followed by the details. Otherwise \"Not mentioned\".",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "89bf4d21-467a-414f-abb2-5cc1c8015f32",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        144
+      ],
+      "id": "36cdff91-788e-469c-9d7c-047702ec82c6",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "k2Sy8AaZOy7ylvOe",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1o9sJgft5l4ZNoByh_zvUTwrzi_oTVHnxSviNgnyAl8U",
+          "mode": "list",
+          "cachedResultName": "Job Application Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1o9sJgft5l4ZNoByh_zvUTwrzi_oTVHnxSviNgnyAl8U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Applications",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1o9sJgft5l4ZNoByh_zvUTwrzi_oTVHnxSviNgnyAl8U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Company": "={{ $json.output.company }}",
+            "Role": "={{ $json.output.role }}",
+            "Location": "={{ $json.output.location }}",
+            "Salary": "={{ $json.output.salary }}",
+            "Contract Type": "={{ $json.output.contract_type }}",
+            "Visa Sponsorship": "={{ $json.output.visa_sponsorship }}",
+            "Security Clearance": "={{ $json.output.security_clearance }}",
+            "Date Added": "={{ $now.toFormat('dd/MM/yyyy') }}",
+            "Job Link": "={{ $('On form submission').item.json['Job Link'] }}",
+            "Status": "To apply"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date Added",
+              "displayName": "Date Added",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Role",
+              "displayName": "Role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Salary",
+              "displayName": "Salary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Contract Type",
+              "displayName": "Contract Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Visa Sponsorship",
+              "displayName": "Visa Sponsorship",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Security Clearance",
+              "displayName": "Security Clearance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Job Link",
+              "displayName": "Job Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        0
+      ],
+      "id": "5a9e61f1-78b3-4f38-80f9-5e54e7d90093",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "daDGGTOVGMcMuArG",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "38461d2a-bfd6-431f-834d-14eb2df5d8c4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c2ddde07b5cd1ec4bb1632b9c67249bfd44338eb16bd2c17231682359bca895f"
+  },
+  "nodeGroups": [],
+  "id": "MS7CsrBP5uqrBBZe",
+  "tags": []
+}
