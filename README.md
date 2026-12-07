@@ -26,7 +26,7 @@ The dashboard showed that **31% of reviews were negative despite a 4.13 average 
 - A resumable workflow that only processes reviews not yet analysed
 
 ### Screenshots
-![n8n workflow](review-analyser/review-analyser-workflow.png)
+![n8n workflow](review-analyzer/review-analyzer-workflow.png)
 
 ▶️ **Video walkthrough:** https://drive.google.com/file/d/1VaHMR2-7ziTnrr4HFDayNwRxdxIaOsJ0/view?usp=sharing
 
